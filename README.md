@@ -1,0 +1,2 @@
+# Procrastination-Timer---User-Manual-Verification
+A student-focused study web app that helps learners organize tasks, set goals, track progress, and manage study sessions using a focus timer. It encourages active learning through reflections, confidence ratings, and motivation features like streaks and points, with all data stored locally for a simple, beginner-friendly experience. ~sohaz pomodoro
