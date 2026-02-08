@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procrastination Timer | Focus & Recharge</title>
+    <meta name="description"
+        content="A premium student study portal featuring a Pomodoro-style focus timer, procrastination breaks, and motivational boosts.">
+    <meta name="theme-color" content="#4a90e2">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:title" content="Procrastination Timer ⏳">
+    <meta property="og:description" content="Stop doom-scrolling. Start focusing. Gamified study timer for students.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="cursor-follower" class="cursor-follower"></div>
+
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+
+        <svg class="svg-decoration" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path id="motion-path" d="M -10 50 Q 25 10 50 50 T 110 50" fill="none" stroke="rgba(255,255,255,0.05)"
+                stroke-width="0.5" />
+            <circle r="1" fill="var(--study-color)">
+                <animateMotion dur="15s" repeatCount="indefinite">
+                    <mpath href="#motion-path" />
+                </animateMotion>
+            </circle>
+        </svg>
+    </div>
+
+    <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode">
+        <span id="theme-icon">🌙</span>
+    </button>
+
+    <main class="app-container">
+        <header>
+            <h1 id="main-title">Procrastination Timer</h1>
+            <p class="subtitle">Focus hard, procrastinate wisely.</p>
+
+            <div class="gamification-dashboard">
+                <div class="stat-item xp-container">
+                    <span class="stat-icon">💎</span>
+                    <span id="xp-display">0 XP</span>
+                </div>
+                <div class="stat-item streak-container">
+                    <span class="stat-icon">🔥</span>
+                    <span id="streak-display">0 Day Streak</span>
+                </div>
+                <div id="badge-container" class="badge-container">
+                    <!-- Badges will appear here -->
+                </div>
+            </div>
+        </header>
+
+        <section class="timer-card" id="timer-container">
+            <div class="mode-switcher">
+                <button id="study-mode" class="mode-btn active" onclick="setMode('study')">Study</button>
+                <button id="break-mode" class="mode-btn" onclick="setMode('break')">Break</button>
+            </div>
+
+            <div id="duration-presets" class="duration-presets">
+                <!-- Buttons will be injected via JS -->
+            </div>
+
+            <div class="timer-display">
+                <span id="minutes">25</span>:<span id="seconds">00</span>
+            </div>
+
+            <div class="session-stats">
+                <div class="session-count-container">
+                    <span id="session-count">0</span> /
+                    <select id="daily-session-goal-select" onchange="updateSessionGoal()">
+                        <option value="2">2</option>
+                        <option value="4">4</option>
+                        <option value="8" selected>8</option>
+                    </select>
+                    Sessions
+                </div>
+                <div id="session-history" class="session-history">
+                    <!-- Session icons will be injected here -->
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="start-btn" class="control-btn primary" onclick="toggleTimer()">
+                    <span id="start-icon">Start</span>
+                </button>
+                <button id="reset-btn" class="control-btn secondary" onclick="resetTimer()">Reset</button>
+                <button id="test-sound-btn" class="control-btn icon-only" onclick="testAlarm()"
+                    title="Test Alarm Sound">🔊</button>
+            </div>
+        </section>
+
+        <section class="checklist-card">
+            <div class="checklist-header">
+                <h2>Study Checklist</h2>
+                <div class="progress-wrapper">
+                    <div class="progress-bar-container">
+                        <div id="progress-bar" class="progress-bar"></div>
+                    </div>
+                    <span id="progress-text">0%</span>
+                </div>
+            </div>
+
+            <div class="task-input-group">
+                <input type="text" id="task-input" placeholder="Add a new topic/task..."
+                    onkeypress="handleTaskKey(event)">
+                <button id="add-task-btn" onclick="addTask()">Add</button>
+                <button id="clear-btn" onclick="clearCompletedTasks()" title="Clear Completed Tasks"
+                    aria-label="Clear Completed">🗑️</button>
+            </div>
+
+            <ul id="task-list" class="task-list">
+                <!-- Tasks will be injected here -->
+            </ul>
+        </section>
+
+        <section class="message-area">
+            <div id="quote-container" class="glass-quote">
+                <p id="quote-text">"The secret of getting ahead is getting started."</p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Made for productive procrastinators &copy; sohaa</p>
+        </footer>
+    </main>
+
+    <!-- Reflection Modal -->
+    <div id="reflection-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Task Complete! 🎉</h3>
+            <p>How confident do you feel about this topic?</p>
+
+            <div class="rating-container">
+                <button class="rating-btn" onclick="setRating(1)">1</button>
+                <button class="rating-btn" onclick="setRating(2)">2</button>
+                <button class="rating-btn" onclick="setRating(3)">3</button>
+                <button class="rating-btn" onclick="setRating(4)">4</button>
+                <button class="rating-btn" onclick="setRating(5)">5</button>
+            </div>
+
+            <textarea id="reflection-notes" placeholder="What was tricky? (Optional notes)"></textarea>
+
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="skipReflection()">Skip</button>
+                <button class="modal-btn primary" onclick="saveReflection()">Save Reflection</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="confetti.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
